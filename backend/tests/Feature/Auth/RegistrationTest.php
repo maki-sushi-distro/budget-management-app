@@ -72,4 +72,17 @@ class RegistrationTest extends TestCase
         $this->assertDatabaseCount('users', 0);
         Mail::assertNothingSent();
     }
+
+    public function test_registration_rejects_non_string_identity_fields_without_creating_an_account(): void
+    {
+        Mail::fake();
+        foreach (['name' => ['unexpected'], 'email' => ['unexpected']] as $field => $value) {
+            $this->postJson('/api/v1/register', array_replace([
+                'name' => 'QA Student', 'email' => 'types@example.test',
+                'password' => 'Long secure passphrase!', 'password_confirmation' => 'Long secure passphrase!',
+            ], [$field => $value]))->assertUnprocessable()->assertJsonValidationErrors([$field]);
+        }
+        $this->assertDatabaseCount('users', 0);
+        Mail::assertNothingSent();
+    }
 }

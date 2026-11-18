@@ -17,6 +17,9 @@ RUN apt-get update \
         opcache \
         pdo_pgsql \
         zip \
+    && pecl install redis \
+    && docker-php-ext-enable redis \
+    && php -r 'exit(extension_loaded("redis") ? 0 : 1);' \
     && a2enmod rewrite headers \
     && sed -ri -e 's!/var/www/html!${APACHE_DOCUMENT_ROOT}!g' \
         /etc/apache2/sites-available/*.conf \

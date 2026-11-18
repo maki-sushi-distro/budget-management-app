@@ -20,8 +20,8 @@ class EmailVerificationController extends Controller
 
     public function resend(Request $request, EmailVerificationService $verification): JsonResponse
     {
-        $verification->resend($request->user());
+        $sent = $verification->resend($request->user());
 
-        return response()->json(['status' => 'otp_sent']);
+        return response()->json(['status' => $sent ? 'otp_sent' : 'verified']);
     }
 }

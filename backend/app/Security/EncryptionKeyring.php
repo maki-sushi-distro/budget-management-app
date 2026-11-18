@@ -2,7 +2,7 @@
 
 namespace App\Security;
 
-use UnexpectedValueException;
+use App\Exceptions\SecurityConfigurationUnavailable;
 
 final class EncryptionKeyring
 {
@@ -11,7 +11,7 @@ final class EncryptionKeyring
         $version = config('data-security.current_kek_version');
 
         if (! is_string($version) || $version === '') {
-            throw new UnexpectedValueException('The current encryption key version is not configured.');
+            throw new SecurityConfigurationUnavailable('The current encryption key version is not configured.');
         }
 
         return $version;
@@ -30,13 +30,13 @@ final class EncryptionKeyring
     private function decode(mixed $encoded, string $label): string
     {
         if (! is_string($encoded) || ! str_starts_with($encoded, 'base64:')) {
-            throw new UnexpectedValueException("The {$label} must be a base64-encoded 32-byte key.");
+            throw new SecurityConfigurationUnavailable("The {$label} must be a base64-encoded 32-byte key.");
         }
 
         $key = base64_decode(substr($encoded, 7), true);
 
         if ($key === false || strlen($key) !== 32) {
-            throw new UnexpectedValueException("The {$label} must be a base64-encoded 32-byte key.");
+            throw new SecurityConfigurationUnavailable("The {$label} must be a base64-encoded 32-byte key.");
         }
 
         return $key;

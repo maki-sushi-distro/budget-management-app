@@ -20,7 +20,7 @@ Route::prefix('v1')->group(function (): void {
     Route::post('/password/verify-otp', [PasswordResetController::class, 'verify'])->middleware('throttle:10,1');
     Route::post('/password/reset', [PasswordResetController::class, 'reset'])->middleware('throttle:10,1');
 
-    Route::middleware(['auth:sanctum', 'throttle:10,1'])->group(function (): void {
+    Route::middleware(['auth:sanctum', 'auth.version', 'throttle:10,1'])->group(function (): void {
         Route::post('/email/verify-otp', [EmailVerificationController::class, 'verify']);
         Route::post('/email/resend-otp', [EmailVerificationController::class, 'resend']);
     });
