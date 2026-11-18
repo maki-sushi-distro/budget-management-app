@@ -2,6 +2,7 @@
 
 namespace App\Services\Auth;
 
+use App\Exceptions\VerificationEmailUnavailable;
 use App\Mail\EmailConfirmedMail;
 use App\Mail\EmailVerificationOtpMail;
 use App\Models\EmailVerificationOtp;
@@ -15,6 +16,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Validation\ValidationException;
+use Symfony\Component\Mailer\Exception\TransportExceptionInterface;
 use Throwable;
 
 final readonly class EmailVerificationService
@@ -31,20 +33,28 @@ final readonly class EmailVerificationService
         $this->storeAndSend($user);
     }
 
-    public function resend(User $user): void
+    public function resend(User $user): bool
     {
-        $row = $user->emailVerificationOtp()->first();
+        return DB::transaction(function () use ($user): bool {
+            $row = $user->emailVerificationOtp()->lockForUpdate()->first();
 
-        if ($row !== null) {
-            $fields = $this->decryptOtp($user, $row);
-            $lastSentAt = CarbonImmutable::parse($fields['last_sent_at']);
-
-            if ($lastSentAt->addSeconds(60)->isFuture()) {
-                throw ValidationException::withMessages(['otp' => ['otp_cooldown']]);
+            if ($this->identities->decrypt($user->fresh())['email_verified']) {
+                return false;
             }
-        }
 
-        $this->storeAndSend($user, $row);
+            if ($row !== null) {
+                $fields = $this->decryptOtp($user, $row);
+                $lastSentAt = CarbonImmutable::parse($fields['last_sent_at']);
+
+                if ($lastSentAt->addSeconds(60)->isFuture()) {
+                    throw ValidationException::withMessages(['otp' => ['otp_cooldown']]);
+                }
+            }
+
+            $this->storeAndSend($user, $row);
+
+            return true;
+        });
     }
 
     public function verify(User $user, string $otp): void
@@ -54,6 +64,10 @@ final readonly class EmailVerificationService
                 ->where('user_id', $user->id)
                 ->lockForUpdate()
                 ->first();
+
+            if ($this->identities->decrypt($user->fresh())['email_verified']) {
+                return ['status' => 'already_verified'];
+            }
 
             if ($row === null) {
                 return 'otp_unavailable';
@@ -88,6 +102,10 @@ final readonly class EmailVerificationService
 
         if (! is_array($result)) {
             throw ValidationException::withMessages(['otp' => [$result]]);
+        }
+
+        if ($result['status'] === 'already_verified') {
+            return;
         }
 
         try {
@@ -127,7 +145,12 @@ final readonly class EmailVerificationService
             ['encrypted_payload' => $encrypted, 'payload_version' => 1],
         );
 
-        Mail::to($identity['email'])->send(new EmailVerificationOtpMail($otp));
+        try {
+            Mail::to($identity['email'])->send(new EmailVerificationOtpMail($otp));
+        } catch (TransportExceptionInterface) {
+            // Transport exceptions can contain credentials; expose and log only a safe category.
+            throw new VerificationEmailUnavailable;
+        }
     }
 
     /**

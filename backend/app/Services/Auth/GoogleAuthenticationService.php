@@ -7,6 +7,7 @@ use App\Security\BlindIndex;
 use App\Security\UserIdentityService;
 use App\Security\UserKeyService;
 use App\Services\Categories\DefaultCategoryService;
+use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 use Laravel\Socialite\Two\User as GoogleUser;
@@ -38,38 +39,42 @@ final readonly class GoogleAuthenticationService
         $subjectLookup = $this->blindIndex->identity('google-subject', $subject);
         $emailLookup = $this->blindIndex->identity('email', $email);
 
-        return DB::transaction(function () use ($subject, $subjectLookup, $email, $emailLookup, $name): User {
-            $subjectUser = User::query()->where('google_subject_lookup', $subjectLookup)->first();
+        try {
+            return DB::transaction(function () use ($subject, $subjectLookup, $email, $emailLookup, $name): User {
+                $subjectUser = User::query()->where('google_subject_lookup', $subjectLookup)->first();
 
-            if ($subjectUser !== null) {
-                $identity = $this->identities->decrypt($subjectUser);
+                if ($subjectUser !== null) {
+                    $identity = $this->identities->decrypt($subjectUser);
 
-                if (($identity['google_subject'] ?? null) !== $subject) {
-                    throw ValidationException::withMessages(['email' => ['google_auth_unavailable']]);
+                    if (($identity['google_subject'] ?? null) !== $subject) {
+                        throw ValidationException::withMessages(['email' => ['google_auth_unavailable']]);
+                    }
+
+                    return $subjectUser;
                 }
 
-                return $subjectUser;
-            }
+                $emailUser = User::query()->where('email_lookup', $emailLookup)->first();
 
-            $emailUser = User::query()->where('email_lookup', $emailLookup)->first();
+                if ($emailUser !== null) {
+                    $identity = $this->identities->decrypt($emailUser);
 
-            if ($emailUser !== null) {
-                $identity = $this->identities->decrypt($emailUser);
+                    if ($identity['email_verified']) {
+                        $identity['google_subject'] = $subject;
+                        $identity['updated_at'] = now()->toIso8601String();
+                        $this->identities->replace($emailUser, $identity);
+                        $emailUser->forceFill(['google_subject_lookup' => $subjectLookup])->save();
 
-                if ($identity['email_verified']) {
-                    $identity['google_subject'] = $subject;
-                    $identity['updated_at'] = now()->toIso8601String();
-                    $this->identities->replace($emailUser, $identity);
-                    $emailUser->forceFill(['google_subject_lookup' => $subjectLookup])->save();
+                        return $emailUser;
+                    }
 
-                    return $emailUser;
+                    $emailUser->delete();
                 }
 
-                $emailUser->delete();
-            }
-
-            return $this->createGoogleUser($subject, $subjectLookup, $email, $emailLookup, $name);
-        });
+                return $this->createGoogleUser($subject, $subjectLookup, $email, $emailLookup, $name);
+            });
+        } catch (UniqueConstraintViolationException) {
+            throw ValidationException::withMessages(['email' => ['google_auth_unavailable']]);
+        }
     }
 
     private function createGoogleUser(

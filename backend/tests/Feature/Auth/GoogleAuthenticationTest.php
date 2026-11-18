@@ -7,6 +7,7 @@ use App\Models\User;
 use App\Security\BlindIndex;
 use App\Security\UserIdentityService;
 use App\Services\Auth\GoogleAuthenticationService;
+use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
@@ -116,6 +117,21 @@ class GoogleAuthenticationTest extends TestCase
         $this->getJson('/auth/google/callback')
             ->assertBadRequest()
             ->assertExactJson(['code' => 'oauth_state_invalid']);
+    }
+
+    public function test_google_account_collision_returns_a_safe_validation_error(): void
+    {
+        $provider = Mockery::mock();
+        $provider->shouldReceive('user')->once()->andReturn($this->googleUser('collision', 'collision@example.test', 'QA Student'));
+        Socialite::shouldReceive('driver')->with('google')->once()->andReturn($provider);
+        DB::partialMock()->shouldReceive('transaction')->once()->andThrow(
+            new UniqueConstraintViolationException('pgsql', 'private-query', [], new \PDOException('private-database-detail')),
+        );
+
+        $this->getJson('/auth/google/callback')->assertUnprocessable()
+            ->assertJsonPath('errors.email.0', 'google_auth_unavailable')
+            ->assertDontSee('private-query')->assertDontSee('private-database-detail');
+        $this->assertGuest();
     }
 
     private function manualUser(string $email, bool $verified = false): User
