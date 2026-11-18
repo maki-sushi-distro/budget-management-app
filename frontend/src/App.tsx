@@ -16,6 +16,7 @@ import {
 } from 'lucide-react'
 
 import './App.css'
+import AuthPage from './AuthPage'
 
 const categories = [
   { name: 'Food', description: 'Meals, snacks, and coffee between classes.', icon: Utensils },
@@ -25,9 +26,9 @@ const categories = [
 ]
 
 const recentExpenses = [
-  { name: 'Campus lunch', category: 'Food', amount: '₱145' },
-  { name: 'Jeepney fare', category: 'Transport', amount: '₱30' },
-  { name: 'Printed handouts', category: 'School', amount: '₱85' },
+  { name: 'Campus lunch', category: 'Food', amount: '₱90.00' },
+  { name: 'Jeepney fare', category: 'Transport', amount: '₱50.00' },
+  { name: 'Printed handouts', category: 'School', amount: '₱120.00' },
 ]
 
 const steps = [
@@ -60,7 +61,7 @@ function Brand() {
   )
 }
 
-function App() {
+function LandingPage() {
   return (
     <div className="landing-page">
       <header className="site-header">
@@ -110,28 +111,27 @@ function App() {
           </div>
 
           <div className="product-stage" aria-label="Sample student budget dashboard">
-            <div className="product-glow" aria-hidden="true" />
             <article className="phone-preview">
               <header className="phone-header">
                 <div>
                   <p className="preview-label">Sample student plan</p>
-                  <h2>November</h2>
+                  <h2>June</h2>
                 </div>
                 <button className="avatar" type="button" aria-label="Sample profile" disabled>MJ</button>
               </header>
 
-              <section className="balance-card" aria-label="Sample remaining allowance">
+              <section className="balance-card" aria-label="Sample daily meal budget">
                 <div>
-                  <p>Remaining allowance</p>
-                  <strong>₱3,140</strong>
-                  <span>of ₱8,000</span>
+                  <p>Safe to spend today</p>
+                  <strong>₱60.00</strong>
+                  <span>₱90.00 spent · ₱150.00 meal limit</span>
                 </div>
-                <div className="progress-ring" aria-label="61 percent of allowance spent"><span>61%</span></div>
+                <div className="progress-ring" aria-label="60 percent of today's meal limit spent"><span>60%</span></div>
               </section>
 
               <div className="mini-stats">
-                <div><span>Spent</span><strong>₱4,860</strong></div>
-                <div><span>Savings goal</span><strong>₱1,500</strong></div>
+                <div><span>Planning balance</span><strong>₱4,900.00</strong><small>Reserved for future needs</small></div>
+                <div><span>Actual balance</span><strong>₱8,050.00</strong><small>₱1,950.00 already spent</small></div>
               </div>
 
               <section className="recent-spending" aria-labelledby="recent-title">
@@ -154,14 +154,16 @@ function App() {
           <aside className="plan-summary" aria-labelledby="plan-summary-title">
             <div className="summary-top">
               <p className="summary-kicker">Your month at a glance</p>
-              <h2 id="plan-summary-title">November plan</h2>
-              <p>A simple sample of how your allowance can be split before spending begins.</p>
+              <h2 id="plan-summary-title">June plan</h2>
+              <p>A sample month: ₱150.00 for meals on 22 eligible days. Planning reserves money; recording expenses changes your actual balance.</p>
             </div>
 
             <dl className="summary-values">
-              <div><dt>Allowance</dt><dd>₱8,000</dd></div>
-              <div><dt>Planned spending</dt><dd>₱6,500</dd></div>
-              <div><dt>Savings goal</dt><dd>₱1,500</dd></div>
+              <div><dt>Monthly allowance</dt><dd>₱10,000.00</dd></div>
+              <div><dt>Planned meals</dt><dd>₱3,300.00</dd></div>
+              <div><dt>Other allocations</dt><dd>₱1,800.00</dd></div>
+              <div><dt>Planning balance</dt><dd>₱4,900.00</dd></div>
+              <div><dt>Actual balance</dt><dd>₱8,050.00</dd></div>
             </dl>
 
             <div className="month-controls" aria-label="Sample month navigation">
@@ -234,4 +236,7 @@ function App() {
   )
 }
 
-export default App
+export default function App() {
+  const path = window.location.pathname.replace(/\/$/, '')
+  return ['/signup', '/login', '/verify-email', '/dashboard'].includes(path) ? <AuthPage /> : <LandingPage />
+}
