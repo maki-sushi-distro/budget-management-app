@@ -1,0 +1,15 @@
+# Budget Planner — one-page design rationale
+
+The product's main job is to explain what a fixed allowance can cover without making spending feel like a moral score. A compact reading order, plain labels, and exact peso amounts reduce the effort of checking between classes. The latest direction retains the current landing composition and branding, with less blank space rather than a different navigation model or decorative redesign.
+
+**Separate a plan from a purchase.** Planning balance and actual balance have different labels, helper text and surfaces. In the sample, ₱10,000.00 minus ₱3,300.00 planned meals and ₱1,800.00 allocations leaves a ₱4,900.00 planning balance. Actual balance remains ₱8,050.00 because only ₱1,950.00 has been recorded as spent. “Reserved for future needs” and “Already spent” explain that distinction at the point of use. This applies recognition over recall, consistency, and a match between interface language and the user's mental model.
+
+**Lead with the next decision.** “Safe to spend today” is the daily meal limit minus today's recorded meal spending: ₱150.00 − ₱90.00 = ₱60.00. The adjacent explanation limits this figure to meals; it is not a general guarantee that the user can afford another purchase. Weekly/monthly usage and balances are subordinate, preventing an equal-weight widget grid from competing with the immediate question. This follows visual hierarchy and Hick's law.
+
+**Group by task and distinguish boundaries.** Dark teal navigation, cream page background and paper content surfaces make the navigation edge visible. Neutral dividers distinguish financial rows without wrapping every item in a shadowed card. Smaller section padding and shorter vertical gaps retain the existing landing layout while reducing scanning distance. Gestalt proximity groups related amounts; actual monetary values remain right-aligned and use tabular numerals.
+
+**Make account entry familiar.** Manual registration uses persistent labels, password confirmation, native autocomplete and a visibility control. The Google button starts the integrated backend flow. Email registration visibly moves to a six-digit verification step with expiry and resend guidance. Busy, offline and field-error feedback explain what is happening, and failure retains form entries. This supports system-status visibility, error prevention and recovery.
+
+**Keep actions predictable.** One primary action completes each view. Mobile controls retain at least 44px touch targets. Desktop navigation uses distinct Lucide icons plus text; mobile tabs retain familiar labels. A financial warning always includes words and an icon, with neutral overspending copy. Delete confirmation/undo and text alternatives to charts are specified for the broader design.
+
+**Evidence limits.** Existing Laravel tests and frontend checks support the integration, but no real Google consent round trip or actual email delivery was performed. The Figma quota prevented final state/prototype and visual acceptance work. Accessibility targets are design requirements; a complete WCAG audit has not been claimed.

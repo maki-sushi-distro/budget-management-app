@@ -144,7 +144,7 @@ npm install
 npm run dev
 ```
 
-Open the local URL printed by Vite. The current frontend displays the starter screen. Its API helper uses relative `/api/v1` and `/sanctum/csrf-cookie` URLs, so connecting the SPA to a separately running backend requires a same-origin proxy or equivalent routing configuration. The current Vite configuration does not define that proxy.
+Open the local URL printed by Vite. The frontend includes the student landing page, manual/Google account entry, email verification and a minimal account-success screen. Vite forwards `/api`, `/sanctum` and `/auth/google` to Laravel at `http://127.0.0.1:8000`. Keep your frontend hostname, Sanctum stateful domain/port and Google callback configuration consistent; see the [frontend instructions](frontend/README.md).
 
 ### Available checks
 
@@ -187,7 +187,7 @@ Protected financial endpoints require an authenticated, verified account. Consul
 
 ## Roadmap
 
-- Connect registration, login, verification, and password recovery screens to the API.
+- Verify registration, login and email verification with the intended running backend and real Google/mail configuration; build password recovery screens.
 - Build the monthly planner, daily meal budget, and expense tracker interfaces.
 - Add dashboard cards, weekly summaries, and category charts.
 - Complete responsive layouts and PWA manifest, icons, and service worker configuration.

@@ -1,0 +1,225 @@
+{
+  "pages": {
+    "Design system": "0:1",
+    "02 Mobile screens": "4:59",
+    "03 Desktop screens": "4:60"
+  },
+  "vars": {
+    "background": "VariableID:4:26",
+    "surface": "VariableID:4:27",
+    "foreground": "VariableID:4:28",
+    "muted-foreground": "VariableID:4:29",
+    "border": "VariableID:4:30",
+    "muted": "VariableID:4:31",
+    "primary": "VariableID:4:32",
+    "primary-hover": "VariableID:4:33",
+    "primary-foreground": "VariableID:4:34",
+    "success": "VariableID:4:35",
+    "warning": "VariableID:4:36",
+    "destructive": "VariableID:4:37",
+    "success-surface": "VariableID:4:38",
+    "warning-surface": "VariableID:4:39",
+    "destructive-surface": "VariableID:4:40",
+    "space/0": "VariableID:4:42",
+    "space/4": "VariableID:4:43",
+    "space/8": "VariableID:4:44",
+    "space/12": "VariableID:4:45",
+    "space/16": "VariableID:4:46",
+    "space/24": "VariableID:4:47",
+    "space/32": "VariableID:4:48",
+    "space/48": "VariableID:4:49",
+    "space/64": "VariableID:4:50",
+    "radius/8": "VariableID:4:51",
+    "radius/12": "VariableID:4:52"
+  },
+  "styles": {
+    "caption": "S:1eb03cd8aa11dbdac0576e112522667b4fa0e11d,",
+    "body": "S:4f20ec56c5a9066898c32d329d5286f422c563e9,",
+    "label": "S:82dabf77ebd44a5f560a335ab90fe60146ef1800,",
+    "body-lg": "S:8f8752bc6f1be0b84a8361c09d645cbf532b4c58,",
+    "heading": "S:b608adfce0c4a4020d03e698fc855155fa5e2ce8,",
+    "display": "S:9e18a9f4affdb301e40c817300ffa44da90bec57,"
+  },
+  "collections": [
+    {
+      "id": "VariableCollectionId:4:2",
+      "name": "Primitives",
+      "modes": [
+        {
+          "name": "Value",
+          "modeId": "4:0"
+        }
+      ]
+    },
+    {
+      "id": "VariableCollectionId:4:25",
+      "name": "Budget Planner Semantic",
+      "modes": [
+        {
+          "name": "Light",
+          "modeId": "4:1"
+        }
+      ]
+    },
+    {
+      "id": "VariableCollectionId:4:41",
+      "name": "Layout and type",
+      "modes": [
+        {
+          "name": "Value",
+          "modeId": "4:2"
+        }
+      ]
+    }
+  ],
+  "fileKey": "bWsu6BXZqsZPPSh13AbvJS",
+  "sessionId": "24a758d5-af0d-479e-bdee-9399a0ebd740",
+  "components": {
+    "Button": "5:154",
+    "Input": "5:195",
+    "CurrencyInput": "5:216",
+    "CategoryChip": "5:220",
+    "ExpenseRow": "5:227",
+    "SummaryStat": "5:238",
+    "StatusBadge": "5:242",
+    "Progress": "5:262",
+    "Toast": "5:269",
+    "EmptyState": "5:275",
+    "ChartContainer": "5:282",
+    "SidebarItem": "5:285",
+    "BottomNav": "5:298",
+    "Tabs": "5:337",
+    "CalendarDay": "5:343",
+    "TableRow": "5:345"
+  },
+  "icons": {
+    "Wallet": "5:21",
+    "House": "5:25",
+    "Receipt": "5:30",
+    "CalendarDays": "5:42",
+    "ChartColumn": "5:48",
+    "Ellipsis": "5:53",
+    "Plus": "5:57",
+    "Check": "5:60",
+    "TriangleAlert": "5:65",
+    "CircleAlert": "5:70",
+    "Search": "5:74",
+    "ChevronLeft": "5:77",
+    "ChevronRight": "5:80",
+    "ChevronDown": "5:83",
+    "Eye": "5:87",
+    "LockKeyhole": "5:92",
+    "WifiOff": "5:101",
+    "Download": "5:106",
+    "ArrowLeft": "5:110",
+    "X": "5:114",
+    "Utensils": "5:119",
+    "Bus": "5:128",
+    "BookOpen": "5:132",
+    "Settings": "5:136",
+    "Sun": "5:147",
+    "Moon": "5:150",
+    "LoaderCircle": "5:153"
+  },
+  "darkVars": {
+    "background": "VariableID:5:3",
+    "surface": "VariableID:5:4",
+    "foreground": "VariableID:5:5",
+    "muted-foreground": "VariableID:5:6",
+    "border": "VariableID:5:7",
+    "muted": "VariableID:5:8",
+    "primary": "VariableID:5:9",
+    "primary-hover": "VariableID:5:10",
+    "primary-foreground": "VariableID:5:11",
+    "success": "VariableID:5:12",
+    "warning": "VariableID:5:13",
+    "destructive": "VariableID:5:14",
+    "success-surface": "VariableID:5:15",
+    "warning-surface": "VariableID:5:16",
+    "destructive-surface": "VariableID:5:17"
+  },
+  "sets": [
+    {
+      "id": "5:154",
+      "name": "Button",
+      "variants": 20
+    },
+    {
+      "id": "5:195",
+      "name": "Input",
+      "variants": 4
+    },
+    {
+      "id": "5:220",
+      "name": "CategoryChip",
+      "variants": 3
+    },
+    {
+      "id": "5:242",
+      "name": "StatusBadge",
+      "variants": 3
+    },
+    {
+      "id": "5:285",
+      "name": "SidebarItem",
+      "variants": 2
+    }
+  ],
+  "darkCollection": "VariableCollectionId:5:2",
+  "mobileAuth": {
+    "Register": "7:42",
+    "Login": "7:83",
+    "Email verification": "7:108",
+    "Forgot password": "7:126",
+    "Reset code": "7:144",
+    "Reset password": "7:161",
+    "Onboarding — Allowance": "7:183",
+    "Onboarding — Meal days": "7:208",
+    "Onboarding — Review": "7:246"
+  },
+  "mobileApp": {
+    "Dashboard": "8:244",
+    "Daily Budget": "8:113",
+    "Weekly Summary": "8:369",
+    "Monthly Planner": "8:630",
+    "Expenses": "8:836",
+    "Add expense": "8:954",
+    "Edit expense": "8:1049",
+    "Expense filters": "8:1142",
+    "Reports": "8:507",
+    "Settings": "8:1228",
+    "More": "8:1338"
+  },
+  "desktopAuth": {
+    "Register": "8:1479",
+    "Login": "8:1536",
+    "Email verification": "8:1577",
+    "Forgot password": "8:1611",
+    "Reset code": "8:1645",
+    "Reset password": "8:1678",
+    "Onboarding — Allowance": "8:1716",
+    "Onboarding — Meal days": "8:1757",
+    "Onboarding — Review": "8:1811"
+  },
+  "desktopApp": {
+    "Dashboard": "8:1873",
+    "Daily Budget": "8:2017",
+    "Weekly Summary": "8:2151",
+    "Monthly Planner": "8:2418",
+    "Expenses": "8:2627",
+    "Add expense": "8:2748",
+    "Edit expense": "8:2846",
+    "Expense filters": "8:2942",
+    "Reports": "8:2292",
+    "Settings": "8:3029",
+    "More": "8:3142"
+  },
+  "status": "Blocked by Figma Starter MCP tool-call limit; completion plugin has not run in Figma.",
+  "remaining": [
+    "states",
+    "prototype links",
+    "dark previews",
+    "foundations and cover documentation",
+    "final visual corrections"
+  ]
+}
