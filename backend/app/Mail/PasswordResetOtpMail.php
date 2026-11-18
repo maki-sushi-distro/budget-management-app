@@ -21,6 +21,9 @@ class PasswordResetOtpMail extends Mailable
 
     public function content(): Content
     {
-        return new Content(text: 'mail.password-reset-otp');
+        return new Content(
+            view: 'mail.password-reset-otp-html',
+            text: 'mail.password-reset-otp',
+        );
     }
 }

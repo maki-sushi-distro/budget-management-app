@@ -49,6 +49,23 @@ class PasswordResetTest extends TestCase
         $this->assertDatabaseHas('password_reset_otps', ['user_id' => $manual->id]);
     }
 
+    public function test_forgot_password_is_limited_to_five_requests_per_minute_per_client(): void
+    {
+        Mail::fake();
+
+        for ($request = 1; $request <= 5; $request++) {
+            $this->postJson('/api/v1/password/forgot', [
+                'email' => "unknown{$request}@example.net",
+            ])->assertAccepted();
+        }
+
+        $this->postJson('/api/v1/password/forgot', [
+            'email' => 'another-unknown@example.net',
+        ])->assertTooManyRequests();
+
+        Mail::assertNothingSent();
+    }
+
     public function test_reset_otp_enforces_attempt_limit_cooldown_and_expiry(): void
     {
         $user = $this->manualUser('limits@example.org');

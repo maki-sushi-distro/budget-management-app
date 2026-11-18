@@ -1,0 +1,27 @@
+{
+  "info": {
+    "name": "Budget Planner API",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "event": [{
+    "listen": "prerequest",
+    "script": {"exec": ["pm.request.headers.upsert({key: 'Origin', value: 'http://localhost:5173'});", "pm.request.headers.upsert({key: 'Accept', value: 'application/json'});"]}
+  }],
+  "item": [
+    {"name": "Health", "request": {"method": "GET", "url": "{{base_url}}/api/v1/health"}, "event": [{"listen": "test", "script": {"exec": ["pm.response.to.have.status(200);"]}}]},
+    {"name": "CSRF cookie", "request": {"method": "GET", "url": "{{base_url}}/sanctum/csrf-cookie"}},
+    {"name": "Register", "request": {"method": "POST", "header": [{"key": "Content-Type", "value": "application/json"}], "body": {"mode": "raw", "raw": "{\"name\":\"Postman User\",\"email\":\"{{email}}\",\"password\":\"{{password}}\",\"password_confirmation\":\"{{password}}\"}"}, "url": "{{base_url}}/api/v1/register"}},
+    {"name": "Verify email OTP", "request": {"method": "POST", "header": [{"key": "Content-Type", "value": "application/json"}], "body": {"mode": "raw", "raw": "{\"otp\":\"{{email_otp}}\"}"}, "url": "{{base_url}}/api/v1/email/verify-otp"}},
+    {"name": "Login", "request": {"method": "POST", "header": [{"key": "Content-Type", "value": "application/json"}], "body": {"mode": "raw", "raw": "{\"email\":\"{{email}}\",\"password\":\"{{password}}\"}"}, "url": "{{base_url}}/api/v1/login"}},
+    {"name": "Me", "request": {"method": "GET", "url": "{{base_url}}/api/v1/me"}},
+    {"name": "Create category", "request": {"method": "POST", "header": [{"key": "Content-Type", "value": "application/json"}], "body": {"mode": "raw", "raw": "{\"name\":\"Postman General\",\"type\":\"general\"}"}, "url": "{{base_url}}/api/v1/categories"}, "event": [{"listen": "test", "script": {"exec": ["if (pm.response.code === 201) pm.environment.set('category_id', pm.response.json().data.id);"]}}]},
+    {"name": "Upsert budget", "request": {"method": "PUT", "header": [{"key": "Content-Type", "value": "application/json"}], "body": {"mode": "raw", "raw": "{\"allowance\":\"500.00\",\"daily_meal_amount\":\"10.00\",\"meal_weekdays\":[0,1,2,3,4,5,6],\"allocations\":[{\"category_id\":\"{{category_id}}\",\"amount\":\"50.00\"}]}"}, "url": "{{base_url}}/api/v1/budgets/{{month}}"}},
+    {"name": "Create expense", "request": {"method": "POST", "header": [{"key": "Content-Type", "value": "application/json"}], "body": {"mode": "raw", "raw": "{\"category_id\":\"{{category_id}}\",\"amount\":\"12.34\",\"spent_on\":\"2026-10-05\",\"description\":\"Postman fixture\"}"}, "url": "{{base_url}}/api/v1/expenses"}, "event": [{"listen": "test", "script": {"exec": ["if (pm.response.code === 201) pm.environment.set('expense_id', pm.response.json().data.id);"]}}]},
+    {"name": "Monthly report", "request": {"method": "GET", "url": "{{base_url}}/api/v1/reports/monthly?month={{month}}"}},
+    {"name": "Weekly report", "request": {"method": "GET", "url": "{{base_url}}/api/v1/reports/weekly?week_start=2026-10-04"}},
+    {"name": "Foreign expense is hidden", "request": {"method": "PATCH", "header": [{"key": "Content-Type", "value": "application/json"}], "body": {"mode": "raw", "raw": "{\"amount\":\"1.00\"}"}, "url": "{{base_url}}/api/v1/expenses/00000000-0000-4000-8000-000000000000"}, "event": [{"listen": "test", "script": {"exec": ["pm.response.to.have.status(404);"]}}]},
+    {"name": "Forgot password", "request": {"method": "POST", "header": [{"key": "Content-Type", "value": "application/json"}], "body": {"mode": "raw", "raw": "{\"email\":\"{{email}}\"}"}, "url": "{{base_url}}/api/v1/password/forgot"}},
+    {"name": "Verify reset OTP", "request": {"method": "POST", "header": [{"key": "Content-Type", "value": "application/json"}], "body": {"mode": "raw", "raw": "{\"email\":\"{{email}}\",\"otp\":\"{{reset_otp}}\"}"}, "url": "{{base_url}}/api/v1/password/verify-otp"}},
+    {"name": "Logout", "request": {"method": "POST", "url": "{{base_url}}/api/v1/logout"}}
+  ]
+}

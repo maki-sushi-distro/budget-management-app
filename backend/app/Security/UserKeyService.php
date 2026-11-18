@@ -54,6 +54,16 @@ final readonly class UserKeyService
         $user->unsetRelation('dataKey');
     }
 
+    public function replace(User $user, string $dek, string $kekVersion): void
+    {
+        $this->keyring->kek($kekVersion);
+        $user->dataKey()->update([
+            'wrapped_dek' => $this->wrap($dek, $kekVersion),
+            'kek_version' => $kekVersion,
+        ]);
+        $user->unsetRelation('dataKey');
+    }
+
     private function wrap(string $dek, string $version): string
     {
         return (new Encrypter(

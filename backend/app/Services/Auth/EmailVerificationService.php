@@ -2,6 +2,7 @@
 
 namespace App\Services\Auth;
 
+use App\Mail\EmailConfirmedMail;
 use App\Mail\EmailVerificationOtpMail;
 use App\Models\EmailVerificationOtp;
 use App\Models\User;
@@ -14,6 +15,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Validation\ValidationException;
+use Throwable;
 
 final readonly class EmailVerificationService
 {
@@ -47,7 +49,7 @@ final readonly class EmailVerificationService
 
     public function verify(User $user, string $otp): void
     {
-        $result = DB::transaction(function () use ($user, $otp): string {
+        $result = DB::transaction(function () use ($user, $otp): array|string {
             $row = EmailVerificationOtp::query()
                 ->where('user_id', $user->id)
                 ->lockForUpdate()
@@ -81,11 +83,17 @@ final readonly class EmailVerificationService
             $this->categories->seed($user);
             $row->delete();
 
-            return 'verified';
+            return ['status' => 'verified', 'email' => $identity['email']];
         });
 
-        if ($result !== 'verified') {
+        if (! is_array($result)) {
             throw ValidationException::withMessages(['otp' => [$result]]);
+        }
+
+        try {
+            Mail::to($result['email'])->send(new EmailConfirmedMail);
+        } catch (Throwable) {
+            // Verification is committed; confirmation delivery is non-critical and contains no secrets.
         }
     }
 

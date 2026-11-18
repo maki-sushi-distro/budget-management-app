@@ -3,6 +3,7 @@
 namespace Tests\Feature\Auth;
 
 use App\Http\Middleware\EnsureVerifiedIdentity;
+use App\Mail\EmailConfirmedMail;
 use App\Mail\EmailVerificationOtpMail;
 use App\Models\Category;
 use App\Models\EmailVerificationOtp;
@@ -12,8 +13,11 @@ use App\Security\UserIdentityService;
 use App\Security\UserKeyService;
 use App\Services\Categories\DefaultCategoryService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Mail\MailManager;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Route;
+use Illuminate\Support\Testing\Fakes\MailFake;
+use RuntimeException;
 use Tests\TestCase;
 
 class EmailVerificationTest extends TestCase
@@ -38,6 +42,7 @@ class EmailVerificationTest extends TestCase
             ->assertJsonPath('errors.otp.0', 'otp_expired');
 
         $this->assertFalse(app(UserIdentityService::class)->decrypt($user->fresh())['email_verified']);
+        Mail::assertNotSent(EmailConfirmedMail::class);
     }
 
     public function test_five_failures_exhaust_the_code_before_a_sixth_attempt(): void
@@ -66,6 +71,7 @@ class EmailVerificationTest extends TestCase
             ->assertExactJson(['status' => 'verified']);
 
         $this->assertTrue(app(UserIdentityService::class)->decrypt($user->fresh())['email_verified']);
+        Mail::assertSent(EmailConfirmedMail::class, fn (EmailConfirmedMail $mail): bool => $mail->hasTo('verified@example.org'));
         $this->assertDatabaseMissing('email_verification_otps', ['user_id' => $user->id]);
         $this->assertDatabaseCount('categories', 6);
 
@@ -89,6 +95,33 @@ class EmailVerificationTest extends TestCase
         ], $categories->keys()->sort()->values()->all());
 
         app(DefaultCategoryService::class)->seed($user);
+        $this->assertDatabaseCount('categories', 6);
+    }
+
+    public function test_confirmation_transport_failure_does_not_reverse_successful_verification(): void
+    {
+        [$user, $otp] = $this->register('delivery-failure@example.org');
+        /** @var MailFake $currentFake */
+        $currentFake = Mail::getFacadeRoot();
+        Mail::swap(new class($currentFake->manager) extends MailFake
+        {
+            public function __construct(MailManager $manager)
+            {
+                parent::__construct($manager);
+            }
+
+            public function send($view, array $data = [], $callback = null)
+            {
+                throw new RuntimeException('Simulated transport failure.');
+            }
+        });
+
+        $this->postJson('/api/v1/email/verify-otp', ['otp' => $otp])
+            ->assertOk()
+            ->assertExactJson(['status' => 'verified']);
+
+        $this->assertTrue(app(UserIdentityService::class)->decrypt($user->fresh())['email_verified']);
+        $this->assertDatabaseMissing('email_verification_otps', ['user_id' => $user->id]);
         $this->assertDatabaseCount('categories', 6);
     }
 

@@ -21,6 +21,9 @@ class EmailVerificationOtpMail extends Mailable
 
     public function content(): Content
     {
-        return new Content(text: 'mail.email-verification-otp');
+        return new Content(
+            view: 'mail.email-verification-otp-html',
+            text: 'mail.email-verification-otp',
+        );
     }
 }

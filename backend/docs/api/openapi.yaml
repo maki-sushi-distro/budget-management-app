@@ -1,0 +1,142 @@
+openapi: 3.1.0
+info:
+  title: Budget Planner API
+  version: 1.0.0
+  description: Cookie-authenticated API. Financial and identity payloads are encrypted before PostgreSQL persistence; metadata UUIDs and keyed lookup tokens remain visible.
+servers:
+  - url: http://127.0.0.1:8000/api/v1
+security:
+  - sessionCookie: []
+paths:
+  /health:
+    get:
+      security: []
+      responses:
+        '200': {description: Healthy}
+  /register:
+    post:
+      security: []
+      requestBody: {$ref: '#/components/requestBodies/Registration'}
+      responses:
+        '201': {description: Restricted unverified session created}
+        '422': {$ref: '#/components/responses/ValidationError'}
+  /login:
+    post:
+      security: []
+      requestBody: {$ref: '#/components/requestBodies/Login'}
+      responses:
+        '200': {description: Authenticated or restricted unverified session}
+        '422': {$ref: '#/components/responses/ValidationError'}
+  /logout:
+    post:
+      responses: {'204': {description: Session invalidated}}
+  /me:
+    get:
+      responses: {'200': {description: Decrypted identity resource}, '401': {description: Unauthenticated}}
+  /email/verify-otp:
+    post:
+      requestBody: {$ref: '#/components/requestBodies/Otp'}
+      responses: {'200': {description: Verified}, '422': {$ref: '#/components/responses/ValidationError'}}
+  /email/resend-otp:
+    post:
+      responses: {'202': {description: OTP resent}, '422': {$ref: '#/components/responses/ValidationError'}}
+  /password/forgot:
+    post:
+      security: []
+      requestBody: {required: true, content: {application/json: {schema: {type: object, required: [email], properties: {email: {type: string, format: email}}}}}}
+      responses: {'202': {description: Generic response for all account states}}
+  /password/verify-otp:
+    post:
+      security: []
+      requestBody: {required: true, content: {application/json: {schema: {type: object, required: [email, otp], properties: {email: {type: string, format: email}, otp: {type: string, pattern: '^\d{6}$'}}}}}}
+      responses: {'200': {description: Session-bound reset grant created}, '422': {$ref: '#/components/responses/ValidationError'}}
+  /password/reset:
+    post:
+      security: []
+      responses: {'204': {description: Password replaced and grant/session consumed}, '422': {$ref: '#/components/responses/ValidationError'}}
+  /categories:
+    get:
+      responses: {'200': {description: Categories}}
+    post:
+      requestBody: {$ref: '#/components/requestBodies/Category'}
+      responses: {'201': {description: Category created}, '422': {$ref: '#/components/responses/ValidationError'}}
+  /categories/{category}:
+    parameters: [{$ref: '#/components/parameters/CategoryId'}]
+    patch:
+      requestBody: {$ref: '#/components/requestBodies/Category'}
+      responses: {'200': {description: Category updated}, '404': {description: Not owned}}
+    delete:
+      responses: {'204': {description: Deleted}, '409': {description: category_in_use}}
+  /categories/{category}/merge:
+    parameters: [{$ref: '#/components/parameters/CategoryId'}]
+    post:
+      responses: {'204': {description: References reassigned atomically}, '422': {$ref: '#/components/responses/ValidationError'}}
+  /budgets/{month}:
+    parameters: [{$ref: '#/components/parameters/Month'}]
+    get:
+      responses: {'200': {description: Budget summary}, '404': {description: budget_not_configured}}
+    put:
+      requestBody: {$ref: '#/components/requestBodies/Budget'}
+      responses: {'200': {description: Budget replaced atomically}, '422': {$ref: '#/components/responses/ValidationError'}}
+  /expenses:
+    get:
+      parameters:
+        - {name: month_from, in: query, schema: {type: string, pattern: '^\d{4}-\d{2}$'}}
+        - {name: month_to, in: query, schema: {type: string, pattern: '^\d{4}-\d{2}$'}}
+        - {name: category_id, in: query, schema: {type: string, format: uuid}}
+        - {name: description, in: query, schema: {type: string}}
+      responses: {'200': {description: Filtered paginated expenses}}
+    post:
+      requestBody: {$ref: '#/components/requestBodies/Expense'}
+      responses: {'201': {description: Expense created}, '422': {$ref: '#/components/responses/ValidationError'}}
+  /expenses/{expense}:
+    parameters: [{$ref: '#/components/parameters/ExpenseId'}]
+    patch:
+      requestBody: {$ref: '#/components/requestBodies/Expense'}
+      responses: {'200': {description: Updated}, '404': {description: Not owned}}
+    delete:
+      responses: {'204': {description: Deleted}, '404': {description: Not owned}}
+  /dashboard:
+    get:
+      parameters: [{$ref: '#/components/parameters/MonthQuery'}]
+      responses: {'200': {description: Monthly dashboard}, '404': {description: budget_not_configured}}
+  /reports/monthly:
+    get:
+      parameters: [{$ref: '#/components/parameters/MonthQuery'}]
+      responses: {'200': {description: Planning, actuals, category breakdown, and calendar}, '404': {description: budget_not_configured}}
+  /reports/weekly:
+    get:
+      parameters:
+        - {name: week_start, in: query, required: true, description: Must be a Sunday, schema: {type: string, format: date}}
+      responses: {'200': {description: Inclusive Sunday-through-Saturday summary}, '422': {$ref: '#/components/responses/ValidationError'}}
+components:
+  securitySchemes:
+    sessionCookie: {type: apiKey, in: cookie, name: budget_planner_session}
+  parameters:
+    CategoryId: {name: category, in: path, required: true, schema: {type: string, format: uuid}}
+    ExpenseId: {name: expense, in: path, required: true, schema: {type: string, format: uuid}}
+    Month: {name: month, in: path, required: true, schema: {type: string, pattern: '^\d{4}-\d{2}$'}}
+    MonthQuery: {name: month, in: query, required: true, schema: {type: string, pattern: '^\d{4}-\d{2}$'}}
+  requestBodies:
+    Registration:
+      required: true
+      content: {application/json: {schema: {type: object, additionalProperties: false, required: [name, email, password, password_confirmation], properties: {name: {type: string}, email: {type: string, format: email}, password: {type: string}, password_confirmation: {type: string}}}}}
+    Login:
+      required: true
+      content: {application/json: {schema: {type: object, required: [email, password], properties: {email: {type: string, format: email}, password: {type: string}}}}}
+    Otp:
+      required: true
+      content: {application/json: {schema: {type: object, required: [otp], properties: {otp: {type: string, pattern: '^\d{6}$'}}}}}
+    Category:
+      required: true
+      content: {application/json: {schema: {type: object, properties: {name: {type: string, maxLength: 80}, type: {enum: [meal, general]}}}}}
+    Budget:
+      required: true
+      content: {application/json: {schema: {type: object, required: [allowance, daily_meal_amount, meal_weekdays, allocations], properties: {allowance: {$ref: '#/components/schemas/Money'}, daily_meal_amount: {$ref: '#/components/schemas/Money'}, meal_weekdays: {type: array, uniqueItems: true, items: {type: integer, minimum: 0, maximum: 6}}, allocations: {type: array, items: {type: object, required: [category_id, amount], properties: {category_id: {type: string, format: uuid}, amount: {$ref: '#/components/schemas/Money'}}}}}}}}
+    Expense:
+      required: true
+      content: {application/json: {schema: {type: object, properties: {category_id: {type: string, format: uuid}, amount: {$ref: '#/components/schemas/Money'}, spent_on: {type: string, format: date}, description: {type: [string, 'null'], maxLength: 500}}}}}
+  schemas:
+    Money: {type: string, pattern: '^(0|[1-9]\d{0,9})\.\d{2}$', examples: ['150.00']}
+  responses:
+    ValidationError: {description: Validation failed with stable error codes}
