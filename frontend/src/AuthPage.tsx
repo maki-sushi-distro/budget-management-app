@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
-import { ArrowLeft, Check, Eye, EyeOff, House, LayoutDashboard, LockKeyhole, LogOut, UserRound, Wallet } from 'lucide-react'
+import { Check, Eye, EyeOff, LayoutDashboard, LockKeyhole, LogOut, UserRound, Wallet } from 'lucide-react'
 import { startGoogleAuthentication } from './lib/api'
 import { AuthError, authMessage, clearVerificationCooldown, fieldMessage, loadUser, markVerificationSent, oauthMessage, postAuth, readVerificationCooldown, validateRegistration, type Account } from './lib/auth'
 import './AuthPage.css'
@@ -152,23 +152,18 @@ export default function AuthPage() {
     <aside className="account-sidebar">
       <a className="account-brand" href="/"><Wallet aria-hidden="true" />Budget Planner</a>
       <div className="account-intro"><p className="account-eyebrow">Built for student life</p><h2>Make every peso count.</h2><p>Plan your allowance. Record what you spend. Keep a clear view of what is left.</p></div>
-      <nav aria-label="Account navigation">
-        <a href="/"><House aria-hidden="true" />Home</a>
-        {dashboard && <><a href="/dashboard" aria-current="page"><LayoutDashboard aria-hidden="true" />Overview</a><a href="#account"><UserRound aria-hidden="true" />Your account</a></>}
-      </nav>
-      <p className="account-security"><LockKeyhole aria-hidden="true" />Financial data is stored encrypted.</p>
+      {dashboard && <nav aria-label="Account navigation"><a href="/dashboard" aria-current="page"><LayoutDashboard aria-hidden="true" />Overview</a><a href="#account"><UserRound aria-hidden="true" />Your account</a></nav>}
     </aside>
     <main className="account-main">
-      <a className="account-back" href="/"><ArrowLeft aria-hidden="true" />Back to home</a>
       <section className="auth-panel" aria-labelledby="account-title">
-        <header><p className="account-eyebrow">{dashboard ? 'Your account' : verification ? 'One more step' : login ? 'Welcome back' : 'Start with a plan'}</p><h1 id="account-title">{dashboard ? user?.email_verified ? 'Your account is ready.' : 'Your account' : verification ? 'Check your email' : login ? 'Log in' : 'Create your account'}</h1><p>{dashboard ? user?.email_verified ? 'You’re signed in to Budget Planner.' : 'Checking access to your account.' : verification ? `Enter the six-digit code${user ? ` sent to ${user.email}` : ' from your email'}.` : login ? 'Pick up where you left off.' : 'A clearer view of your allowance starts here.'}</p></header>
+        <header><p className="account-eyebrow">{dashboard ? 'Your account' : verification ? 'One more step' : login ? 'Welcome back' : 'Start with a plan'}</p><h1 id="account-title">{dashboard ? user?.email_verified ? 'Hello, you successfully logged in' : 'Your account' : verification ? 'Check your email' : login ? 'Log in' : 'Create your account'}</h1><p>{dashboard ? user?.email_verified ? 'Welcome to Budget Planner.' : 'Checking access to your account.' : verification ? `Enter the six-digit code${user ? ` sent to ${user.email}` : ' from your email'}.` : login ? 'Pick up where you left off.' : 'A clearer view of your allowance starts here.'}</p></header>
         {!online && <div className="auth-notice" role="status">You’re offline. Connect to continue; your form entries are still here.</div>}
         {(message || oauthError !== null) && <div className="auth-error" role="alert" ref={alert} tabIndex={-1}>{message || oauthMessage(oauthError)}{errors.request && <p>{errors.request}</p>}</div>}
         {success && <p className="auth-notice" role="status"><Check aria-hidden="true" />{success}</p>}
         {loading ? <div className="auth-loading" role="status"><span className="auth-skeleton" /><span className="auth-skeleton" /><p>Checking your session…</p></div>
           : bootError ? <div role="alert"><p>{bootError}</p><button className="auth-button auth-secondary" type="button" onClick={() => { setBootError(''); setLoading(true); setRetry(retry + 1) }}>Try again</button></div>
           : sessionMissing ? <div className="auth-notice"><p>Your session ended. Log in to continue.</p><a href="/login">Log in</a><span> · </span><a href="/signup">Create an account</a></div>
-          : dashboard && user ? <div className="account-details" id="account"><div className="account-verified"><Check aria-hidden="true" />Email verified</div><dl><div><dt>Name</dt><dd>{user.name}</dd></div><div><dt>Email</dt><dd>{user.email}</dd></div></dl><p>Your account is ready for budgeting. The planner and expense screens are still being built.</p><button className="auth-button auth-secondary" type="button" onClick={logout} disabled={busy}><LogOut aria-hidden="true" />{pending ? 'Logging out…' : 'Log out'}</button></div>
+          : dashboard && user ? <div className="account-details" id="account"><div className="account-verified"><Check aria-hidden="true" />Email verified</div><dl><div><dt>Name</dt><dd>{user.name}</dd></div><div><dt>Email</dt><dd>{user.email}</dd></div></dl><button className="auth-button auth-secondary" type="button" onClick={logout} disabled={busy}><LogOut aria-hidden="true" />{pending ? 'Logging out…' : 'Log out'}</button></div>
           : <>
             <form onSubmit={submit} onInput={event => {
               const name = (event.target as HTMLInputElement).name
