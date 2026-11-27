@@ -183,7 +183,6 @@ The implemented API uses the `/api/v1` prefix. Key routes include:
 | GET | `/api/v1/reports/weekly` | Retrieve a weekly summary |
 | GET | `/api/v1/reports/monthly` | Retrieve a monthly breakdown |
 
-Protected financial endpoints require an authenticated, verified account. Consult the [OpenAPI contract](backend/docs/api/openapi.yaml) for request formats, query parameters, responses, and additional authentication and category routes. A [Postman collection](backend/postman/collections/budget-planner-api.postman_collection.json) and [local environment template](backend/postman/environments/local.postman_environment.json) are included for API development.
 
 ## Roadmap
 
